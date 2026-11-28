@@ -89,19 +89,20 @@ font-weight: 500;
 .sx-win-btn {
 background: transparent;
 background-image: none;
-border: none;
+border: 1px solid transparent;
 box-shadow: none;
 color: #b8b8b8;
-min-width: 24px;
-min-height: 22px;
-padding: 0 4px;
-border-radius: 2px;
+min-width: 26px;
+min-height: 24px;
+padding: 0 5px;
+border-radius: 6px;
 font-size: 12px;
 }
 
 .sx-win-btn:hover {
 background-color: #363636;
 color: #ffffff;
+border-color: #484848;
 }
 
 .sx-tabbar,
@@ -150,27 +151,28 @@ background-image: none;
 border: none;
 box-shadow: none;
 color: #8f8f8f;
-min-width: 16px;
-min-height: 16px;
+min-width: 18px;
+min-height: 18px;
 padding: 0;
 margin-left: 6px;
+border-radius: 5px;
 font-size: 11px;
 }
 
 .sx-tab-close:hover {
 color: #ffffff;
 background-color: #3c3c3c;
-border-radius: 2px;
+border-radius: 5px;
 }
 
 .sx-add-tab-btn {
 background: transparent;
 background-image: none;
-border: none;
+border: 1px solid transparent;
 box-shadow: none;
 color: #c4c4c4;
-padding: 2px 10px;
-border-radius: 0px;
+padding: 3px 11px;
+border-radius: 6px;
 font-size: 14px;
 font-weight: 600;
 }
@@ -281,9 +283,9 @@ background-color: #323232;
 background-image: none;
 color: #d6d6d6;
 border: 1px solid #222222;
-border-radius: 2px;
-padding: 5px 12px;
-min-height: 28px;
+border-radius: 7px;
+padding: 6px 14px;
+min-height: 30px;
 font-size: 12px;
 font-weight: 400;
 box-shadow: none;
@@ -348,9 +350,9 @@ min-width: 92px;
 background-color: #1c1c1c;
 color: #e0e0e0;
 border: 1px solid #3a3a3a;
-border-radius: 2px;
-padding: 4px 8px;
-min-height: 26px;
+border-radius: 8px;
+padding: 5px 10px;
+min-height: 28px;
 }
 
 .sx-hub-grid {
@@ -364,7 +366,7 @@ background-color: #2a2a2a;
 background-image: none;
 color: #d0d0d0;
 border: 1px solid #363636;
-border-radius: 4px;
+border-radius: 10px;
 padding: 0;
 }
 
@@ -1293,6 +1295,35 @@ fn build_script_hub_window(
     window
 }
 
+fn launch_relapse_launcher() {
+    use std::path::Path;
+    use std::process::Command;
+
+    let script = Path::new("/home/emir/Downloads/relapse-launch-gui.sh");
+    let mut command = Command::new(script);
+    command.current_dir("/home/emir/Downloads");
+    // The AppImage sets these for its own bundled libraries. The Relapse
+    // launcher refuses an inherited LD_LIBRARY_PATH, so start it with a clean
+    // environment and let it use the system libraries instead.
+    for key in [
+        "LD_LIBRARY_PATH",
+        "LD_PRELOAD",
+        "APPDIR",
+        "APPIMAGE",
+        "ARGV0",
+    ] {
+        command.env_remove(key);
+    }
+    match command.spawn() {
+        Ok(child) => eprintln!(
+            "[relapse-ui] launched Relapse launcher: {} (pid {})",
+            script.display(),
+            child.id()
+        ),
+        Err(err) => eprintln!("[relapse-ui] could not launch {}: {err}", script.display()),
+    }
+}
+
 fn build_bottom_toolbar(
     state: &Rc<RefCell<AppState>>,
     open_hub: &Rc<dyn Fn()>,
@@ -1418,11 +1449,14 @@ fn build_bottom_toolbar(
         left_group.append(&btn);
     }
 
-    let attach_btn = Button::with_label("Attach");
-    attach_btn.add_css_class("sx-action-btn");
-    let attach_state = Rc::clone(state);
-    attach_btn.connect_clicked(move |_| attach_state.borrow().client.reconnect());
-    right_group.append(&attach_btn);
+    let launch_btn = Button::with_label("Launch");
+    launch_btn.add_css_class("sx-action-btn");
+    let launch_state = Rc::clone(state);
+    launch_btn.connect_clicked(move |_| {
+        launch_relapse_launcher();
+        launch_state.borrow().client.reconnect();
+    });
+    right_group.append(&launch_btn);
 
     let hub_btn = Button::with_label("Script Hub");
     hub_btn.add_css_class("sx-action-btn");

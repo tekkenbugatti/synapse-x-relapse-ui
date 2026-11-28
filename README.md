@@ -4,11 +4,12 @@ A compact GTK4 + GtkSourceView 5 recreation of the supplied Synapse X screenshot
 It includes the custom title bar, Script tab strip, large dark editor, right-side
 scripts area, and bottom action row.
 
-This is a **UI-only front-end**:
+This is a **UI-only front-end** apart from one explicit action:
 
 - no Roblox interaction
 - no Lua interpreter or local script execution
-- no process launching or injection
+- no injection
+- the **Launch** button runs `/home/emir/Downloads/relapse-launch-gui.sh` with the AppImage's library environment stripped, so the launcher uses system libraries
 
 The **Execute** button serializes the active editor buffer into a Relapse
 channel frame and writes it to the backend's local Unix socket. The status
