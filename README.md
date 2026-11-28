@@ -37,7 +37,7 @@ AppImage:
 ./build-appimage.sh
 ```
 
-The script produces `Relapse-Synapse-UI-x86_64.AppImage` next to the source
+The script produces `Relapse-Synapse-UI.AppImage` next to the source
 tree. It bundles the Rust binary and its shared libraries; GTK data is read
 from the bundled `usr/share` first and the host as a fallback.
 `APPIMAGETOOL` and `OUTPUT` environment variables can override the tool and
@@ -106,7 +106,7 @@ install -Dm644 packaging/relapse-ui-synapse-style.svg \
   ~/.local/share/icons/hicolor/scalable/apps/relapse-ui-synapse-style.svg
 ```
 
-The entry launches `Relapse-Synapse-UI-x86_64.AppImage` directly.
+The entry launches `Relapse-Synapse-UI.AppImage` directly.
 Search for **Relapse Synapse UI** in KDE Plasma's application launcher.
 
 Remember to update the `Exec=` line in the `.desktop` file to the absolute path

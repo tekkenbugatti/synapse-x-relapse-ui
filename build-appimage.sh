@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APPDIR="$HERE/AppDir"
 TOOL="${APPIMAGETOOL:-/tmp/opencode/appimagetool-x86_64.AppImage}"
-OUT="${OUTPUT:-$HERE/Relapse-Synapse-UI-x86_64.AppImage}"
+OUT="${OUTPUT:-$HERE/Relapse-Synapse-UI.AppImage}"
 BIN="$HERE/target/release/relapse-ui"
 ICON="$HERE/packaging/relapse-ui-synapse-style.svg"
 if [[ ! -f "$ICON" ]]; then
