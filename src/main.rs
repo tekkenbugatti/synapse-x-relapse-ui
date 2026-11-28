@@ -942,15 +942,20 @@ fn refresh_sidebar_scripts(
     state: &Rc<RefCell<AppState>>,
     editor_view: &View,
     tabbar: &GtkBox,
+    folder_label: &Label,
 ) {
+    let folder = scripts::scripts_dir();
+    folder_label.set_label(&format!("Scripts: {}", folder.display()));
+    folder_label.set_tooltip_text(Some(&folder.display().to_string()));
+
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
 
     let files = scripts::list_scripts();
     eprintln!(
-        "[relapse-ui] scripts folder: {} ({} found)",
-        scripts::scripts_dir().display(),
+        "[relapse-ui] refreshed scripts folder: {} ({} found)",
+        folder.display(),
         files.len()
     );
 
@@ -1536,15 +1541,13 @@ fn build_ui(app: &Application) {
     sidebar.add_css_class("sx-sidebar");
     sidebar.set_width_request(220);
 
-    let scripts_folder = scripts::scripts_dir();
     let folder_header = GtkBox::new(Orientation::Horizontal, 2);
     folder_header.add_css_class("sx-sidebar-header");
-    let folder_label = Label::new(Some(&format!("Scripts: {}", scripts_folder.display())));
+    let folder_label = Label::new(None);
     folder_label.add_css_class("sx-sidebar-placeholder");
     folder_label.set_halign(gtk4::Align::Start);
     folder_label.set_hexpand(true);
     folder_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    folder_label.set_tooltip_text(Some(&scripts_folder.display().to_string()));
     let refresh_btn = Button::with_label("↻");
     refresh_btn.add_css_class("sx-win-btn");
     refresh_btn.set_tooltip_text(Some("Refresh scripts"));
@@ -1557,14 +1560,34 @@ fn build_ui(app: &Application) {
     script_list.set_vexpand(true);
     sidebar.append(&script_list);
 
-    let refresh_state = Rc::clone(&state);
-    let refresh_view = editor_view.clone();
-    let refresh_tabbar = tabbar.clone();
-    let refresh_list = script_list.clone();
-    refresh_btn.connect_clicked(move |_| {
-        refresh_sidebar_scripts(&refresh_list, &refresh_state, &refresh_view, &refresh_tabbar);
+    let refresh_local_scripts: Rc<dyn Fn()> = Rc::new({
+        let refresh_list = script_list.clone();
+        let refresh_state = Rc::clone(&state);
+        let refresh_view = editor_view.clone();
+        let refresh_tabbar = tabbar.clone();
+        let refresh_label = folder_label.clone();
+        move || {
+            refresh_sidebar_scripts(
+                &refresh_list,
+                &refresh_state,
+                &refresh_view,
+                &refresh_tabbar,
+                &refresh_label,
+            );
+        }
     });
-    refresh_sidebar_scripts(&script_list, &state, &editor_view, &tabbar);
+
+    refresh_btn.connect_clicked({
+        let refresh = Rc::clone(&refresh_local_scripts);
+        move |_| refresh.as_ref()()
+    });
+
+    let refresh_action = gtk4::gio::SimpleAction::new("refresh-scripts", None);
+    let refresh_action_fn = Rc::clone(&refresh_local_scripts);
+    refresh_action.connect_activate(move |_, _| refresh_action_fn.as_ref()());
+    app.add_action(&refresh_action);
+
+    refresh_local_scripts.as_ref()();
 
     paned.set_start_child(Some(&scroller));
     paned.set_end_child(Some(&sidebar));

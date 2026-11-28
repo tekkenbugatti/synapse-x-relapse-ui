@@ -74,7 +74,8 @@ The sidebar and the Open/Save dialogs use `~/relapse-scripts-tmpdir` as the
 primary scripts folder. Override it with `RELAPSE_SCRIPTS_DIR` (or
 `RELAPSE_WORKSPACE`), or set `scripts_dir` in
 `~/.config/relapse-ui-synapse-style/config.json`. Click a script in the
-sidebar to load it into a new tab.
+sidebar to load it into a new tab. Press the ↻ button beside the `Scripts:`
+header to rescan the folder and refresh the list and folder path.
 
 ## Script Hub API key
 
