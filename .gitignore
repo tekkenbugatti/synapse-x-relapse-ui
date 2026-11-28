@@ -1,0 +1,7 @@
+/target/
+/AppDir/
+*.AppImage
+*.AppImage.*
+/config.json
+*.log
+.DS_Store

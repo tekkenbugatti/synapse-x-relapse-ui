@@ -1,0 +1,11 @@
+[package]
+name = "relapse-ui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gtk4 = { version = "0.9", features = ["v4_10"] }
+sourceview5 = "0.9"
+serde_json = "1"
+ureq = "3"
+curl = "0.4"
